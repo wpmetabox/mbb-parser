@@ -77,6 +77,7 @@ class Field extends Base {
 			->parse_object_field()
 			->parse_choice_options()
 			->parse_choice_std()
+			->parse_object_std()
 			->parse_clone()
 			->parse_array_attributes( 'options' )
 			->parse_array_attributes( 'js_options' )
@@ -207,6 +208,35 @@ class Field extends Base {
 		}
 
 		if ( empty( $this->std ) ) {
+			unset( $this->std );
+		}
+
+		return $this;
+	}
+
+	private function parse_object_std() {
+		if ( ! in_array( $this->type, [ 'post', 'taxonomy', 'taxonomy_advanced', 'user', 'model' ], true ) ) {
+			return $this;
+		}
+
+		if ( empty( $this->std ) && $this->std !== '0' ) {
+			unset( $this->std );
+			return $this;
+		}
+
+		// Multiple - change string "1,2,3" or newline to array ID
+		$is_multiple = ! empty( $this->multiple ) || in_array( $this->field_type, [ 'checkbox_list', 'checkbox_tree', 'select_tree' ], true );
+
+		if ( $is_multiple && is_string( $this->std ) ) {
+			// Support comma and break line
+			$this->std = preg_split( '/[\s,]+/', $this->std, -1, PREG_SPLIT_NO_EMPTY );
+			$this->std = array_map( 'intval', $this->std );
+			$this->std = array_filter( $this->std );
+		} elseif ( ! $is_multiple && is_string( $this->std ) ) {
+				$this->std = (int) $this->std;
+		}
+
+		if ( empty( $this->std ) && $this->std !== 0 ) {
 			unset( $this->std );
 		}
 
