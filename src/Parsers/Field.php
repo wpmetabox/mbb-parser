@@ -219,21 +219,15 @@ class Field extends Base {
 			return $this;
 		}
 
-		$is_multiple = ! empty( $this->multiple ) || in_array( $this->field_type, [ 'checkbox_list', 'checkbox_tree', 'select_tree' ], true );
+		$is_multiple = ! empty( $this->multiple )
+			|| in_array( $this->field_type ?? '', [ 'checkbox_list', 'checkbox_tree', 'select_tree' ], true );
 
-		if ( $is_multiple ) {
-			// parse_numeric_values() may change string "5" to int 5 → change to string/array first
-			$ids       = is_array( $this->std ) ? $this->std : preg_split( '/[\s,]+/', (string) $this->std, -1, PREG_SPLIT_NO_EMPTY );
-			$this->std = array_values( array_filter( array_map( 'intval', $ids ) ) );
-		} elseif ( is_numeric( $this->std ) ) {
-			$this->std = (int) $this->std;
-		} else {
-			$this->std = null;
+		if ( ! $is_multiple ) {
+			return $this;
 		}
 
-		if ( empty( $this->std ) && $this->std !== 0 ) {
-			unset( $this->std );
-		}
+		$ids       = is_array( $this->std ) ? $this->std : preg_split( '/[\s,]+/', (string) $this->std, -1, PREG_SPLIT_NO_EMPTY );
+		$this->std = array_values( array_filter( array_map( 'intval', $ids ) ) );
 
 		return $this;
 	}
