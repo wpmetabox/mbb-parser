@@ -223,8 +223,7 @@ class Field extends Base {
 			|| in_array( $this->field_type ?? '', [ 'checkbox_list', 'checkbox_tree', 'select_tree' ], true );
 
 		if ( $is_multiple ) {
-			$ids       = is_array( $this->std ) ? $this->std : preg_split( '/[\s,]+/', (string) $this->std, -1, PREG_SPLIT_NO_EMPTY );
-			$this->std = array_values( array_filter( array_map( 'intval', $ids ) ) );
+			$this->std = array_values( array_filter( wp_parse_id_list( $this->std ?? '' ) ) );
 		} elseif ( ! is_numeric( $this->std ) ) {
 			unset( $this->std );
 		}
