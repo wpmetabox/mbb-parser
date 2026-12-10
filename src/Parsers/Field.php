@@ -77,6 +77,7 @@ class Field extends Base {
 			->parse_object_field()
 			->parse_choice_options()
 			->parse_choice_std()
+			->parse_object_std()
 			->parse_clone()
 			->parse_array_attributes( 'options' )
 			->parse_array_attributes( 'js_options' )
@@ -207,6 +208,23 @@ class Field extends Base {
 		}
 
 		if ( empty( $this->std ) ) {
+			unset( $this->std );
+		}
+
+		return $this;
+	}
+
+	private function parse_object_std(): self {
+		if ( ! in_array( $this->type, [ 'post', 'taxonomy', 'taxonomy_advanced', 'user', 'model' ], true ) ) {
+			return $this;
+		}
+
+		$is_multiple = ! empty( $this->multiple )
+			|| in_array( $this->field_type ?? '', [ 'checkbox_list', 'checkbox_tree', 'select_tree' ], true );
+
+		if ( $is_multiple ) {
+			$this->std = array_values( array_filter( wp_parse_id_list( $this->std ?? '' ) ) );
+		} elseif ( ! is_numeric( $this->std ) ) {
 			unset( $this->std );
 		}
 
