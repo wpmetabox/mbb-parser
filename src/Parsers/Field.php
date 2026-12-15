@@ -66,6 +66,8 @@ class Field extends Base {
 		// Remove unique ID used for tracking in JS.
 		unset( $this->_id );
 
+		unset( $this->_std_label );
+
 		// Remove default fields.
 		$this
 			->remove_default( 'save_field', true )
