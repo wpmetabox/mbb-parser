@@ -196,8 +196,8 @@ class MetaBox extends Base {
 				'icon_url'  => $icon_type === 'url' ? $icon : '',
 			];
 
-			if ( isset( $tab_data['order'] ) ) {
-				$tab_field['order'] = $tab_data['order'];
+			if ( is_numeric( $tab_data['order'] ?? null ) ) {
+				$tab_field['order'] = (int) $tab_data['order'];
 			}
 
 			// phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict
